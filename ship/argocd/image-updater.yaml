@@ -1,0 +1,27 @@
+# Release bot: when the hello-k3s:main tag in the local registry gets a new digest,
+# open a pull request that pins it in the service's values.yaml. Never deploys directly.
+# Needs Secret argocd/ship-bot-github (username + password = GitHub token limited to this repo).
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: demo-dev-hello
+  namespace: argocd
+spec:
+  writeBackConfig:
+    method: git:secret:argocd/ship-bot-github
+    gitConfig:
+      branch: main
+      writeBackTarget: "helmvalues:../apps/demo/dev/hello/values.yaml"
+      pullRequest:
+        github: {}
+        labels: ["ship-release"]
+  applicationRefs:
+    - namePattern: demo-dev-hello
+      images:
+        - alias: app
+          imageName: localhost:5000/hello-k3s:main
+          commonUpdateSettings:
+            updateStrategy: digest
+          manifestTargets:
+            helm:
+              spec: image.spec

@@ -1,0 +1,21 @@
+# Least privilege for Ship services: one Git source, ship-* namespaces, three namespaced kinds.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ship
+  namespace: argocd
+spec:
+  description: Ship services (local end-to-end test; hello-k3s acts as ship-apps)
+  sourceRepos:
+    - https://github.com/MountainClimberJiwen/hello-k3s
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "ship-*"
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: networking.k8s.io
+      kind: Ingress

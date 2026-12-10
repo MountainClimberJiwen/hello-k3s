@@ -1,0 +1,20 @@
+# Defaults. Each service overrides these in ship/apps/<project>/<environment>/<service>/values.yaml.
+# project, environment and service come from the ApplicationSet (release.json), not from users.
+project: ""
+environment: ""
+service: ""
+
+image:
+  # Full reference pinned by digest. Argo CD Image Updater rewrites this key.
+  spec: ""
+
+port: 8080
+replicas: 1
+size: S            # S, M, L or XL (FR-8 limits)
+healthPath: /healthz
+
+env: {}            # non-secret variables only
+
+domain:
+  base: ship.localhost
+  hosts: []        # extra hostnames added by `ship domain add`

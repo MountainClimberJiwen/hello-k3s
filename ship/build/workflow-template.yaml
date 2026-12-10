@@ -1,0 +1,89 @@
+# Shared build: clone a Git revision, build its Dockerfile with BuildKit and push
+# <image>:<tag> to the local registry. Outputs the pushed digest.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ship-build
+  namespace: ship-build
+automountServiceAccountToken: true
+---
+# The Argo Workflows executor only needs to report step results.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: ship-build-executor
+  namespace: ship-build
+rules:
+  - apiGroups: [argoproj.io]
+    resources: [workflowtaskresults]
+    verbs: [create, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: ship-build-executor
+  namespace: ship-build
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: ship-build-executor
+subjects:
+  - kind: ServiceAccount
+    name: ship-build
+    namespace: ship-build
+---
+apiVersion: argoproj.io/v1alpha1
+kind: WorkflowTemplate
+metadata:
+  name: ship-build
+  namespace: ship-build
+spec:
+  serviceAccountName: ship-build
+  entrypoint: build
+  ttlStrategy:
+    secondsAfterCompletion: 86400
+  arguments:
+    parameters:
+      - name: repo
+        value: https://github.com/MountainClimberJiwen/hello-k3s.git
+      - name: revision
+        value: main
+      - name: image
+        value: hello-k3s
+      - name: tag
+        value: main
+  templates:
+    - name: build
+      inputs:
+        parameters:
+          - name: repo
+          - name: revision
+          - name: image
+          - name: tag
+      outputs:
+        parameters:
+          - name: digest
+            valueFrom:
+              path: /tmp/digest
+      container:
+        image: docker.io/moby/buildkit:v0.35.1
+        command: [sh, -c]
+        args:
+          - |
+            set -eu
+            buildctl-daemonless.sh build \
+              --frontend dockerfile.v0 \
+              --opt "context={{inputs.parameters.repo}}#{{inputs.parameters.revision}}" \
+              --output "type=image,name=registry.registry.svc.cluster.local:5000/{{inputs.parameters.image}}:{{inputs.parameters.tag}},push=true,registry.insecure=true" \
+              --metadata-file /tmp/metadata.json
+            tr -d '\n ' < /tmp/metadata.json | sed -n 's/.*"containerimage.digest":"\(sha256:[0-9a-f]\{64\}\)".*/\1/p' > /tmp/digest
+            test -s /tmp/digest
+            echo "pushed localhost:5000/{{inputs.parameters.image}}@$(cat /tmp/digest)"
+        securityContext:
+          privileged: true
+        volumeMounts:
+          - name: buildkit-state
+            mountPath: /var/lib/buildkit
+  volumes:
+    - name: buildkit-state
+      emptyDir: {}
