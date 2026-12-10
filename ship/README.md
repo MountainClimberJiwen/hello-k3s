@@ -25,6 +25,7 @@ Argo CD 是唯一写入服务资源的组件；服务的任何变更都以修改
 | `build/` | 构建模板（Argo Workflows）和触发脚本 `run.sh` |
 | `platform/` | 本地 registry、namespace（含配额和默认拒绝的 NetworkPolicy）、Image Updater 的 registry 配置 |
 | `bootstrap.sh` | 一次性安装上述平台组件，可重复执行 |
+| `e2e/` | 发布生命周期端到端测试：步骤、Openship CLI 输入生成脚本、hello 的初始配置。`apps/` 不预置服务，由测试的“创建服务”一步通过 CLI 提交 |
 
 ## 使用
 
