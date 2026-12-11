@@ -5,6 +5,7 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("PORT", "8080"))
+VERSION = "0.2.0"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -12,7 +13,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/healthz":
             self.send_error(404)
             return
-        body = json.dumps({"status": "ok"}).encode()
+        body = json.dumps({"status": "ok", "version": VERSION}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
