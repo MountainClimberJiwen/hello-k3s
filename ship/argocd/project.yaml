@@ -1,4 +1,4 @@
-# Least privilege for Ship services: one Git source, ship-* namespaces, three namespaced kinds.
+# Least privilege for Ship services: one Git source, ship-* namespaces, a few namespaced kinds.
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
@@ -19,3 +19,10 @@ spec:
       kind: Service
     - group: networking.k8s.io
       kind: Ingress
+    # Listed so Argo CD shows the Deployment's ReplicaSets and Pods (health and the
+    # running image, which Image Updater needs). The controller's RBAC only allows
+    # reading them, so Git still cannot create Pods or ReplicaSets directly.
+    - group: apps
+      kind: ReplicaSet
+    - group: ""
+      kind: Pod
