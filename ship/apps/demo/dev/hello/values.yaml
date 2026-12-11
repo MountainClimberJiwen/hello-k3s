@@ -12,3 +12,4 @@ env: {}
 domain:
   hosts:
     - hello.custom.localhost
+    - hello2.custom.localhost
