@@ -5,15 +5,23 @@ import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("PORT", "8080"))
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != "/healthz":
+        if self.path == "/healthz":
+            self.reply({"status": "ok", "version": VERSION})
+        elif self.path == "/":
+            # GREETING is a non-secret variable set with `ship env set`.
+            greeting = os.environ.get("GREETING", "Hello, World!")
+            print(f"GET / -> {greeting}", flush=True)
+            self.reply({"message": greeting, "version": VERSION})
+        else:
             self.send_error(404)
-            return
-        body = json.dumps({"status": "ok", "version": VERSION}).encode()
+
+    def reply(self, payload):
+        body = json.dumps(payload).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
