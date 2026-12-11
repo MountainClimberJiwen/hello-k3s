@@ -22,10 +22,8 @@ spec:
           imageName: localhost:5000/hello-k3s:main
           commonUpdateSettings:
             updateStrategy: digest
-            # AppProject ship only permits Deployment/Service/Ingress, so Argo CD drops the
-            # child Pods from the resource tree and the app's image summary stays empty.
-            # Without this, the image is skipped as "not used by the application".
-            forceUpdate: true
+            # No forceUpdate: AppProject ship lists Pods/ReplicaSets, so Argo CD reports the
+            # running image and Image Updater only opens a PR when the digest really changes.
           manifestTargets:
             helm:
               spec: image.spec

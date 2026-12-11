@@ -40,6 +40,6 @@ draft PR 需要先在 GitHub 上标记 Ready for review 再合并。合并后约
 
 ## 已知问题
 
-- AppProject `ship` 只允许 Deployment、Service、Ingress，Argo CD 因此不把 Pod 放进资源树，应用的镜像摘要为空。Image Updater 规则需要 `forceUpdate: true`，否则会跳过镜像。
+- AppProject `ship` 原来只允许 Deployment、Service、Ingress，Argo CD 因此不把 Pod 放进资源树，应用的镜像摘要为空，Image Updater 会跳过镜像。当时用 `forceUpdate: true` 绕过，结果它每轮都重推同一个分支，PR #3 合并后 GitHub 返回 422（No commits between main and …）。现在的做法：项目白名单加上 Pod 和 ReplicaSet（Argo 的 RBAC 只允许读它们，所以 Git 仍然创建不了），去掉 `forceUpdate`。
 - Image Updater 回写的格式是 `<镜像>:<tag>@sha256:…`。初始 `values.yaml` 用别的写法时，它会开一个只改格式、digest 不变的 PR（PR #3）。`hello-values.yaml` 已改成这种写法。
 - 新的 Ship namespace 除了在 `ship/platform/namespaces.yaml` 里创建，还要加进 `platform/argocd/harden.sh` 的列表，否则 Argo 无权部署进去。
