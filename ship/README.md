@@ -34,7 +34,7 @@ ship/bootstrap.sh          # 安装平台组件（kubectl 只在这里使用）
 ship/build/run.sh [rev]    # 构建并推送，打印 localhost:5000/hello-k3s@sha256:…
 ```
 
-Image Updater 开 PR 需要 Secret `ship-bot/ship-bot-github`（只有 `argocd-image-updater-controller` 能读，由 `platform/argocd/harden.sh` 管理）：`username` 为 GitHub 用户名，`password` 为只授权本仓库、具备 Contents 和 Pull requests 读写权限的 fine-grained token。Secret 只存在集群里，不进 Git。
+Image Updater 开 PR 需要 Secret `argocd/ship-bot-github`：`username` 为 GitHub 用户名，`password` 为只授权本仓库、具备 Contents 和 Pull requests 读写权限的 fine-grained token。Secret 只存在集群里，不进 Git。
 
 ## 本地专用，生产不照搬
 

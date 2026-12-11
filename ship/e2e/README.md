@@ -9,7 +9,7 @@ ship/e2e/openship <命令>     # 用 ~/.bun/bin/bun 运行 openship/apps/cli/dis
 ## 前提（一次性）
 
 1. `main` 已包含 `ship/`，并已执行 `ship/bootstrap.sh`。
-2. Secret `ship-bot/ship-bot-github`：Image Updater 用它开 PR（见 `ship/README.md`）。
+2. Secret `argocd/ship-bot-github`：Image Updater 用它开 PR（见 `ship/README.md`）。Image Updater v1.5 只接受和 Argo 应用同一 namespace（`argocd`）里的回写 Secret。
 3. CLI 登录：在 http://openship.ship.localhost:18080/settings?tab=tokens 创建 PAT 并复制，执行 `ship/e2e/openship-login.sh`（从剪贴板读取，不打印 token）。
 4. Openship 写仓库：执行 `ship/e2e/openship settings clone-token - --default`，从 stdin 传入只授权 hello-k3s、具备 Contents 和 Pull requests 读写权限的 GitHub token。实例级 token（`openship github token`，或 dashboard 的 Git 设置）只用于读，写仓库会返回 403。
 
