@@ -1,7 +1,7 @@
 # Service config for demo/dev/hello. Change it through a pull request; Argo CD syncs main.
 image:
   # Built by ship/build (Argo Workflows) from this repo; Image Updater updates it by PR.
-  spec: localhost:5000/hello-k3s@sha256:0d6d202ce82297e74ac0d0811ca6bd30c9cd0bcbf7f8c456fa6bf01f94a5d7ff
+  spec: localhost:5000/hello-k3s:main@sha256:0d6d202ce82297e74ac0d0811ca6bd30c9cd0bcbf7f8c456fa6bf01f94a5d7ff
 
 port: 8080
 replicas: 1
