@@ -1,0 +1,22 @@
+{{- $hosts := prepend .Values.domain.hosts (printf "%s-%s.%s" .Values.service .Values.project .Values.domain.base) -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Values.service }}
+  labels:
+    {{- include "ship.labels" . | nindent 4 }}
+spec:
+  ingressClassName: traefik
+  rules:
+    {{- range $host := $hosts }}
+    - host: {{ $host }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $.Values.service }}
+                port:
+                  name: http
+    {{- end }}

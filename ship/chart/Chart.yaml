@@ -1,0 +1,5 @@
+apiVersion: v2
+name: ship-service
+description: Ship service chart. Test copy kept in hello-k3s; in production infra owns the chart.
+type: application
+version: 0.1.0

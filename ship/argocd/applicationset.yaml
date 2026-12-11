@@ -1,0 +1,46 @@
+# One Application per ship/apps/<project>/<environment>/<service>/release.json on main.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: ship-services
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/MountainClimberJiwen/hello-k3s
+        revision: main
+        files:
+          - path: ship/apps/*/*/*/release.json
+  template:
+    metadata:
+      name: "{{.project}}-{{.environment}}-{{.service}}"
+      # Removing a service's release.json deletes the Application and, through this
+      # finalizer, its Deployment, Service and Ingress.
+      finalizers:
+        - resources-finalizer.argocd.argoproj.io
+      labels:
+        ship.frai.ai/project: "{{.project}}"
+        ship.frai.ai/environment: "{{.environment}}"
+    spec:
+      project: ship
+      source:
+        repoURL: https://github.com/MountainClimberJiwen/hello-k3s
+        targetRevision: main
+        path: ship/chart
+        helm:
+          releaseName: "{{.service}}"
+          valueFiles:
+            - "../apps/{{.project}}/{{.environment}}/{{.service}}/values.yaml"
+          valuesObject:
+            project: "{{.project}}"
+            environment: "{{.environment}}"
+            service: "{{.service}}"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "ship-{{.project}}-{{.environment}}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
