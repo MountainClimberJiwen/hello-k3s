@@ -65,9 +65,9 @@ k -n argocd rollout status deploy/argocd-image-updater-controller --timeout=180s
 echo "== Argo CD: ship project and ApplicationSet"
 k apply -f "$DIR/argocd/project.yaml" -f "$DIR/argocd/applicationset.yaml" >/dev/null
 
-if k -n argocd get secret ship-bot-github >/dev/null 2>&1; then
+if k -n ship-bot get secret ship-bot-github >/dev/null 2>&1; then
   k apply -f "$DIR/argocd/image-updater.yaml" >/dev/null
   echo "== Image Updater rule demo-dev-hello applied"
 else
-  echo "== skipped Image Updater rule: create Secret argocd/ship-bot-github first (see ship/README.md)"
+  echo "== skipped Image Updater rule: create Secret ship-bot/ship-bot-github first (see ship/README.md)"
 fi

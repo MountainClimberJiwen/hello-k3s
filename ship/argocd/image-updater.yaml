@@ -1,6 +1,7 @@
 # Release bot: when the hello-k3s:main tag in the local registry gets a new digest,
 # open a pull request that pins it in the service's values.yaml. Never deploys directly.
-# Needs Secret argocd/ship-bot-github (username + password = GitHub token limited to this repo).
+# Needs Secret ship-bot/ship-bot-github (username + password = GitHub token limited to this repo),
+# readable only by argocd-image-updater-controller (platform/argocd/harden.sh).
 apiVersion: argocd-image-updater.argoproj.io/v1alpha1
 kind: ImageUpdater
 metadata:
@@ -8,7 +9,7 @@ metadata:
   namespace: argocd
 spec:
   writeBackConfig:
-    method: git:secret:argocd/ship-bot-github
+    method: git:secret:ship-bot/ship-bot-github
     gitConfig:
       branch: main
       writeBackTarget: "helmvalues:../apps/demo/dev/hello/values.yaml"
@@ -22,6 +23,10 @@ spec:
           imageName: localhost:5000/hello-k3s:main
           commonUpdateSettings:
             updateStrategy: digest
+            # AppProject ship only permits Deployment/Service/Ingress, so Argo CD drops the
+            # child Pods from the resource tree and the app's image summary stays empty.
+            # Without this, the image is skipped as "not used by the application".
+            forceUpdate: true
           manifestTargets:
             helm:
               spec: image.spec

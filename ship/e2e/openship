@@ -1,0 +1,5 @@
+#!/bin/bash
+# Run the Openship CLI built from the fork's remove-kubernetes-access branch (bun is not on PATH).
+OPENSHIP_SRC=${OPENSHIP_SRC:-/Users/air/hellyeah-paas/openship}
+BUN=${BUN:-$HOME/.bun/bin/bun}
+exec "$BUN" "$OPENSHIP_SRC/apps/cli/dist/index.js" "$@"

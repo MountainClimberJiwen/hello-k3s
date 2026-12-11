@@ -41,6 +41,7 @@ for spec in args.files:
 files += [{"path": path, "delete": True} for path in args.delete]
 
 json.dump({
+    "provider": "github",
     "owner": OWNER,
     "repo": REPO,
     "requestId": f"ship-{uuid.uuid4().hex}",
