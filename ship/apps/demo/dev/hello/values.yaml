@@ -10,4 +10,5 @@ size: S
 env: {}
 
 domain:
-  hosts: []
+  hosts:
+    - hello.custom.localhost
