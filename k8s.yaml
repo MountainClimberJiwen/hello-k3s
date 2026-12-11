@@ -16,8 +16,9 @@ spec:
     spec:
       containers:
         - name: hello
-          image: hello-k3s:0.1.0
-          imagePullPolicy: Never  # image is built directly into k3s's containerd
+          # Built by Argo Workflows (ship-build, tag root) from b0dde64; pinned by digest.
+          image: localhost:5000/hello-k3s@sha256:6b3c0fb93ddd43364a62cde8472641abacb464c0f22a395ab6330fa340d8be26
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
